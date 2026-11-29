@@ -1,7 +1,7 @@
 class Postbode < Formula
   desc "Gmail to ClearFacts/QPS purchase-invoice agent (macOS launchd daemon)"
   homepage "https://github.com/vhco-pro/postbode"
-  version "0.6.3"
+  version "0.6.4"
 
   # Bumped automatically by .github/workflows/sync-postbode.yml, which reads
   # the latest vhco-pro/postbode release. Do not edit version/sha256 by hand.
@@ -12,11 +12,11 @@ class Postbode < Formula
   on_macos do
     on_arm do
       url "https://github.com/vhco-pro/postbode/releases/download/v#{version}/postbode_#{version}_darwin_arm64.zip"
-      sha256 "07e6954cf30c9ec72fa9172b1988781923abc68d16987d30c971976cef54d320"
+      sha256 "5abee95f48f2a5345d5a85354f4556a999114eeb53ab5edf58050f89005991bd"
     end
     on_intel do
       url "https://github.com/vhco-pro/postbode/releases/download/v#{version}/postbode_#{version}_darwin_amd64.zip"
-      sha256 "8d4bf36d47402fecc22b430f373c58cc82e2139f819effc367e4c1895e617de0"
+      sha256 "d986d621ebc44ddeafd1987aeb41a12218b4e80214b95f5512534a4d19f3854f"
     end
   end
 
