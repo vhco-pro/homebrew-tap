@@ -1,6 +1,6 @@
 cask "ssm-connect" do
-  version "0.8.1"
-  sha256 "8bd3f78c326ef47568b912eaefcac7e8e069dfb7d3d29119b7ab3c6a2e5a905d"
+  version "0.9.0"
+  sha256 "8e1908eba13cadb2e0386726a9b695c520630ce0130de5f7d24d742c429be811"
 
   url "https://github.com/vhco-pro/ssm-connect/releases/download/v#{version}/SSMConnect-#{version}.zip"
   name "SSM Connect"
