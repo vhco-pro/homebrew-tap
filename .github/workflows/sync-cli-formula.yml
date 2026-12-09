@@ -1,0 +1,45 @@
+# Watches vhco-pro/ssm-connect releases and bumps the ssm-connect-cli formula to match, using this
+# repo's own GITHUB_TOKEN, the same pull-based pattern as sync-cask.yml. It runs apart from the cask
+# sync: a release without the CLI ZIP, or a cask that is already current, neither fails nor skips it.
+# It follows the newest stable release that carries the CLI ZIP, so a release whose macOS CLI job
+# failed leaves the formula on the previous one until a later release carries it.
+name: Sync ssm-connect-cli formula
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Bump the formula to the newest release with the CLI ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: vhco-pro/ssm-connect
+        run: |
+          set -euo pipefail
+          # Newest first; drafts and prereleases never reach Homebrew.
+          TAG="$(gh api "repos/${REPO}/releases?per_page=50" --jq '
+            [.[] | select(.draft == false and .prerelease == false)
+                 | select(.tag_name as $t | any(.assets[]; .name == "ssm-connect-cli-\($t | ltrimstr("v"))-macos-arm64.zip"))
+            ][0].tag_name // empty')"
+          if [ -z "$TAG" ]; then echo "no stable release carries the CLI ZIP yet"; exit 0; fi
+          VERSION="${TAG#v}"
+          CURRENT="$(grep -E '^[[:space:]]*version ' Formula/ssm-connect-cli.rb | sed -E 's/.*"(.*)".*/\1/')"
+          if [ "$VERSION" = "$CURRENT" ]; then echo "formula already at $VERSION"; exit 0; fi
+          echo "bumping formula $CURRENT -> $VERSION"
+          ASSET="ssm-connect-cli-${VERSION}-macos-arm64.zip"
+          gh release download "$TAG" --repo "$REPO" --pattern "$ASSET" --output cli.zip --clobber
+          SHA="$(sha256sum cli.zip | cut -d' ' -f1)"; rm -f cli.zip
+          sed -i -E "s/^([[:space:]]*version )\".*\"/\1\"${VERSION}\"/" Formula/ssm-connect-cli.rb
+          sed -i -E "s/^([[:space:]]*sha256 )\".*\"/\1\"${SHA}\"/" Formula/ssm-connect-cli.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "ssm-connect-cli ${VERSION}"
+          git push
