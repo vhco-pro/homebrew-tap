@@ -13,3 +13,12 @@ brew install --cask vhco-pro/tap/ssm-connect
 
 Ad-hoc signed (not notarized) — approve via Gatekeeper on first launch:
 `xattr -dr com.apple.quarantine "/Applications/SSMConnect.app"` or right-click → Open.
+
+### SSM Connect CLI
+
+Headless `ssm-connect-cli` for terminals and agents: open a shell or run one command on an SSM
+Connect workstation profile, with no GUI. Apple silicon, macOS 14 or later.
+
+```bash
+brew install vhco-pro/tap/ssm-connect-cli
+```
